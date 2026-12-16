@@ -1,0 +1,14 @@
+\subsection{Can network measurements substitute for explicit labels?}\label{sec:sparse}
+The dense comparison gives almost no room for saving reports. We therefore withheld labels in a secondary experiment. For each run choose a random phase, retaining every fifth or every tenth target before applying the quality mask. With the first phase schedule there are 3,006 and 1,500 retained labels across all folds, respectively; training excludes every held-out person. We remove $p_t$ from all features because it would restore an otherwise withheld response. A network teacher now uses the interaction of the earlier network vector with the public change $x_t-x_{t-1}$. A direct student sees only the retained targets. For distillation, fit the teacher only on retained targets from the inner training people, fill missing targets on the remaining training people with cross-fitted predictions and leave observed targets untouched. The public teacher undergoes exactly the same procedure. We evaluate every valid transition in each test run, regardless of label phase.
+
+\begin{table}[ht]\centering\small
+\caption{Withholding human responses. Each column gives MAE on the same 15,042 test transitions aggregated across outer folds. A is the initial schedule; B and C are subsequent checks with other phases. The masks are nested across budgets within a schedule.}\label{tab:sparse}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+&\multicolumn{3}{c}{One in five}&\multicolumn{3}{c}{One in ten}\\\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Method & A & B & C & A & B & C\\\midrule
+\csname @@input\endcsname sparse_table.tex 
+\bottomrule\end{tabular}\end{table}
+
+With one label in ten on schedule A, paired teaching reduces MAE by 0.0405 relative to the public teacher and by 0.1054 relative to reassignment across people. This comparison would be encouraging in isolation. On schedule C the paired model is worse than both. The direction against a time-shifted teacher also changes. Across all six columns, direct training with the retained labels beats the paired student, and adaptive reset beats both. Dense imputation can introduce a bias that a small reduction in teacher noise does not compensate for. These results give no reason to purchase the network channel for this forecasting task.
+
+The schedules vary which responses are used, not whether people actually made them. Excluding reports during data collection might change learning itself. Thus Table~\ref{tab:sparse} compares access to labels under common exposure, not the absolute acquisition costs in Section~\ref{sec:cost}. A prospective study must randomize reporting burden and fit the observation pipeline independently of its evaluation participants.
