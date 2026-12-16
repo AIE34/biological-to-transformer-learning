@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this preprint or the accompanying code, please cite this research release."
+title: "Biological-to-Transformer Learning: Can Neural Supervision Teach Reusable Predictive States?"
+version: 0.1.0
+date-released: 2026-12-16
+type: article
+abstract: >-
+  We formulate Biological-to-Transformer learning as transfer of a state defined
+  by predictions under possible continuations. We derive conditions for linear
+  measurements to cover future queries, distinguish changes in update rules
+  from changes in hidden initial state, and analyze the cost of additional
+  measurements. Synthetic studies are combined with exploratory analyses of
+  public human forecasting behavior and published imaging-derived network
+  measurements. In the studied forecasting task, network supervision does not
+  establish an advantage over strong public alternatives. The work identifies
+  conditions for a prospective test of whether biological recordings can reduce
+  explicit teaching requirements.
+authors:
+  - name: 张晨研
+    affiliation: 上海电力大学
+    orcid: "https://orcid.org/0009-0006-4837-2817"
+license: CC-BY-4.0
+repository-code: "https://github.com/AIE34/biological-to-transformer-learning"
+url: "https://github.com/AIE34/biological-to-transformer-learning"
+preferred-citation:
+  type: article
+  title: "Biological-to-Transformer Learning: Can Neural Supervision Teach Reusable Predictive States?"
+  authors:
+    - name: 张晨研
+  year: 2026
+  doi: ""
