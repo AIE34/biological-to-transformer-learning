@@ -1,0 +1,3 @@
+Biological-to-Transformer Learning initial research release v0.1.0.
+The complete source and Zenodo archive are in B2T-Preprint-Submission.zip distributed with this release.
+Zenodo DOI pending.
