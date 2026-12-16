@@ -16,16 +16,16 @@ abstract: >-
   conditions for a prospective test of whether biological recordings can reduce
   explicit teaching requirements.
 authors:
-  - name: 张晨研
-    affiliation: 上海电力大学
+  - name: Chenyan Zhang
+    affiliation: Shanghai University of Electric Power
     orcid: "https://orcid.org/0009-0006-4837-2817"
 license: CC-BY-4.0
 repository-code: "https://github.com/AIE34/biological-to-transformer-learning"
-url: "https://github.com/AIE34/biological-to-transformer-learning"
+url: "https://doi.org/10.5281/zenodo.25288007"
 preferred-citation:
   type: article
   title: "Biological-to-Transformer Learning: Can Neural Supervision Teach Reusable Predictive States?"
   authors:
-    - name: 张晨研
+    - name: Chenyan Zhang
   year: 2026
-  doi: ""
+  doi: "10.5281/zenodo.25288007"
