@@ -1,0 +1,84 @@
+\section{Which tasks can an observation channel teach?}
+We now separate three design questions. Does an observation distinguish useful directions? Are the distinctions stable under subsequent events? Could a learner without the sensor reproduce them at deployment? A finite-dimensional model makes each question decidable. The results are consequences of classical observability \citep{kalman}, predictive state representations \citep{psr} and conditional expectation. Their role here is to guide probe design, not to assume that human cognition is linear.
+
+\subsection{Where a teacher can erase its own advantage}
+Suppose two environments generate a pair of fair signs $A,B$. A public history contains information about the relationship $C\in\{-1,+1\}$, with $B=CA$ and $A$ independent of the history and $C$. Only $A$ is revealed at the next step. Before the reveal, a teacher that supplies the two exact marginal means transmits $(0,0)$ in both environments, even if its recordings identify $C$ perfectly. After observing $A=a$, the correct prediction for $B$ is $a\,\E[C\mid X]$. Take balanced environments in which $X$ determines $C$. A student restricted to the two marginal means and $a$ incurs unit mean squared error. A third coordinate, the predicted agreement $\E[AB\mid X]$, permits zero error. An auxiliary target can therefore be indispensable even when it never appears as a deployment query.
+
+This example suggests a rule for the biological interface. Ask whether the teacher's \emph{released targets} separate histories whose future responses diverge. Add measured joint outcomes, agreement judgements or randomized continuation contrasts where they do not. A marginal teacher cannot recover an unmeasured association simply by adding sensors to its input. Agreement is measurable here because a trial can reveal both signs; it is not an assumed product of incompatible potential outcomes.
+
+\begin{prop}[Cost of compressing the teacher's public predictions]\label{p:gap}
+Let $f(X)$ denote a desired future conditional mean for a fixed continuation. Let $S_0(X)$ be the student's ideal predictions of the original teacher outputs and $S_1(X)$ its predictions of additional outputs. Write $\mathcal G_0=\sigma(S_0)$, $\mathcal G_1=\sigma(S_0,S_1)$. Among students decoding only these states, the reduction in optimal squared risk from the extra targets is
+\[
+ \E\norm{\E[f\mid\mathcal G_1]-\E[f\mid\mathcal G_0]}^2.
+\]
+Thus a genuinely new teaching coordinate helps only when the student cannot reconstruct it from its existing coordinates and it predicts the future quantity of interest.
+\end{prop}
+\begin{proof}
+Apply orthogonality for nested conditional expectations: $\E[(f-\E[f\mid\mathcal G_0])^2]-\E[(f-\E[f\mid\mathcal G_1])^2]$ equals the displayed squared norm.
+\end{proof}
+
+\paragraph{A deployment information floor.} For a fixed task $J$, let $Y_J$ be the human response under the assigned continuation. Let $X$ be everything the student can access at deployment and $O$ the observed task. Let $N$ be training-only neural records. Define $p(W)=\E[Y_J\mid W]$, $m(X,O)=\E[Y_J\mid X,O]$. For any deployed predictor $s(X,O)$, squared-error orthogonality gives
+\begin{align}
+ \E\norm{Y_J-s(X,O)}^2
+ ={}&\E\norm{Y_J-p(W)}^2+\E\norm{p(W)-m(X,O)}^2\\
+ &+\E\norm{m(X,O)-s(X,O)}^2.\label{eq:floor}
+\end{align}
+The first term is uncertainty even to the teacher. The second is information tied to the individual or event that ordinary deployment input cannot recover. The student can reduce only the final term by learning population structure. Training-only recordings can help estimate that structure, but they cannot reveal which private experience a new individual had if that fact is absent from $X$. Randomized continuation assignment and inverse-probability weighting are needed when some tasks are sampled more often than others.
+
+\paragraph{Mixtures of teachers.} A squared-loss student trained on teacher forecasts and observed responses need not benefit from a fixed teacher weight. A reader-panel experiment in one concrete mixture confirms the value of cross-fitting both labels and weights when the teacher has systematic error. Its variance expression applies to any conditional estimators, and is extended below to correlated teacher and direct errors (Section~\ref{sec:mix}).
+
+\section{What a representation must preserve}
+Let a compact state $z\in\mathcal Z\subseteq\R^d$ determine a query $q^\top z$. Ordinary observations provide $Mz$; a neural teacher adds rows $Bz$. At one instant, the relevant geometric question is not whether every latent coordinate is observed but whether the requested query is.
+
+\begin{thm}[Query coverage]\label{th:coverage}
+For unrestricted decoders, the minimax error of recovering $q^\top z$ from $Mz$ over the unit ball is
+\begin{equation}
+ \inf_f\sup_{\norm z\leq1}|f(Mz)-q^\top z|=\norm{(I-P_M)q},\label{eq:coverage}
+\end{equation}
+where $P_M$ projects onto the row space of $M$. If the complete target set is $\mathcal Q$, the maximum error is the largest such residual. Adding $B$ cannot increase it; it strictly decreases it for a query whose residual after augmenting the row space is smaller.
+\end{thm}
+\begin{proof}
+The least-squares decoder is $f(Mz)=q^\top P_Mz$, with error bounded by the residual norm. For the lower bound, choose a unit vector $v$ in the null space of $M$ aligned with the projection of $q$ onto that null space. The observations for $v$ and $-v$ are identical but their query values have opposite signs. Any decoder must err by at least the residual norm on one of them.
+\end{proof}
+This is an identifiability statement, not a sample-complexity claim. With noisy measurements, experimental design must choose which directions to repeat and how many independent observations to collect. For finite query and measurement sets with costs $c(S)$, one useful objective is
+\begin{equation}
+ \min_{S:\,c(S)\leq C}\ \max_{q\in\mathcal Q}\ \inf_a\{\norm{q-M_S^\top a}+\epsilon_S\norm a\}.\label{eq:design}
+\end{equation}
+The first term is geometric mismatch; the second penalizes noise amplification. If $q$ lies in the row space but only through a high-variance combination, exact noiseless coverage may still be statistically useless.
+
+\paragraph{Closure under future events.} A current observation may be sufficient for present queries and fail after a transition. Let public dynamics be $z_{t+1}=Fz_t+Gu_t$, and let downstream linear queries be $q^\top z$. If the student compresses to predictions in directions $Q$, then after an event the required directions become $F^\top Q$ and, when the event itself is queried, $G^\top Q$. Repeating this operation defines the finite-horizon closure
+\begin{equation}
+ \mathcal V_h=\operatorname{span}\{F_w^\top q:q\in\mathcal Q,\ |w|\leq h\},
+\end{equation}
+where $F_w$ is the product of transition matrices along an event word.
+\begin{thm}[Finite-horizon closure]\label{th:closure}
+A linear code with row space $\mathcal U$ determines every query in $\mathcal Q$ for all event sequences of length at most $h$ if and only if $\mathcal V_h\subseteq\mathcal U$.
+\end{thm}
+\begin{proof}
+A linear functional is constant over each fiber of the code precisely when its coefficient vector is in the row space. Pulling a terminal query backward through each event word gives the stated set of directions.
+\end{proof}
+
+\paragraph{A test that fails in one step.} Let $B=(1,0)$ and ask only for $q=e_1$. One event swaps the two coordinates. The public code is perfect at time zero. After the swap, the best worst-case error from that initial code is one. A sensor that observes $e_2$ makes the closed code possible. A student that compresses away this direction before seeing the event cannot reconstruct it from the compressed state. An unrestricted Transformer retaining the entire history might recompute it. This is why a memory test must control access to earlier tokens.
+
+\paragraph{A constructive probe-selection rule.} Begin with downstream contrasts. For each contrast, search for a continuation whose pulled-back direction has a large residual outside the current observation space. Add that continuation to the behavioral anchors or acquire a complementary measurement. Refine the state only while the new distinction improves held-out predictions. In nonlinear environments, candidate continuations can be ranked empirically by finding histories with similar codes and divergent outcomes. Such pairs refute sufficiency for that test but a failed search cannot prove closure.
+
+\subsection{From a well-instrumented teacher to a student}
+The coverage results grant the decoder access to $Mz$. A deployed student does not have this access. Suppose $z$ is a random state, $m_z(X)=\E[z\mid X]$, and the student predicts a vector $u(X)$ in measurement coordinates. For a query readout $a$, the root mean square discrepancy from the ideal ordinary-input forecast satisfies
+\begin{align}
+ \norm{a^\top u-q^\top m_z}_{L^2}
+ &\leq \norm a\,\norm{u-\E[Mz\mid X]}_{L^2}+\norm{M^\top a-q}\,\norm{m_z}_{L^2}.\label{eq:bridge}
+\end{align}
+Add and subtract $a^\top M m_z$, then apply the triangle and Cauchy--Schwarz inequalities. The first term includes sensor calibration, finite data and student approximation. The second isolates a coverage penalty. Even if both vanish, forecasting a realized $q^\top z$ incurs residual variance $\E\operatorname{Var}(q^\top z\mid X)$. Coverage cannot create missing deployment information.
+
+\paragraph{Error accumulation.} Suppose the ideal public predictive state admits an update with Lipschitz constant $L$ on a common domain, and the learned update differs by at most $\delta$ there at each step. If both trajectories remain in this domain, the triangle inequality gives $e_{j+1}\leq Le_j+\delta$, hence
+\[
+ e_h\leq L^h e_0+\delta\sum_{j=0}^{h-1}L^j.
+\]
+A stable teacher representation can still give a poor student rollout when the student update is expansive. This bound assumes a closed public state. In a partially observed world the conditional mean of a nonlinear hidden state need not evolve autonomously. Additional moments or a predictive distribution may be needed.
+
+\subsection{A falsifiable sample-efficiency hypothesis}
+Consider repeated independent demonstrations of one public history. An additional coordinate is explicitly tested on $b$ of $n$ demonstrations, with independent assignment and report variance $\sigma_Y^2$. Let the fixed teacher output have bias $d$ relative to the population mean and variance $\sigma_G^2$. The two separate sample means have risks for that mean of $\sigma_Y^2/b$ and $d^2+\sigma_G^2/n$. Even a teacher with individual noise helps if it supplies enough calibrated targets between interruptions. At $b=n$ the advantage can disappear. For a mixed target the within-episode covariance matters. Write $U$ and $V$ for the report and teacher estimators of the same mean $\mu$, $a=\E(U-\mu)^2$, $b'=\E(V-\mu)^2$ and $c'=\E[(U-\mu)(V-\mu)]$. The risk of $(1-w)U+wV$ minus $a$ is
+\[
+ 2w(c'-a)+w^2(a+b'-2c').
+\]
+Unless $U=V$ almost surely, the optimal convex weight is $(a-c')/(a+b'-2c')$ clipped to $[0,1]$. A positive weight helps for some $w$ precisely when $c'<a$. The comparison therefore depends on error shared with the student, not just the teacher's standalone score. This is a reason to estimate target weights on independent validation episodes rather than automatically fill every missing response.
