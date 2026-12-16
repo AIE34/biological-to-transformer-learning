@@ -1,0 +1,53 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{array}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,microtype,fancyhdr,xcolor,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[font=small,labelfont=bf]{caption}
+\definecolor{navy}{HTML}{193B60}
+\usepackage[colorlinks,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={Biological-to-Transformer Learning: Can Neural Supervision Teach Reusable Predictive States?}]{hyperref}
+\fancyhf{}\fancyhead[C]{\small\itshape\color{black!75}Biological-to-Transformer Learning}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}\pagestyle{fancy}
+\raggedbottom\setlength{\emergencystretch}{2em}\setlength{\bibsep}{5pt}\clubpenalty=7000\widowpenalty=7000
+\newtheorem{thm}{Theorem}\newtheorem{prop}[thm]{Proposition}
+\newcommand{\E}{\mathbb E}\newcommand{\R}{\mathbb R}\newcommand{\norm}[1]{\lVert #1\rVert}\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\begin{document}\thispagestyle{plain}
+{\centering\small Chenyan Zhang\\Shanghai University of Electric Power\par}\vspace{5pt}
+{\centering\bfseries\color{navy}\fontsize{19}{23}\selectfont Biological-to-Transformer Learning:\\Can Neural Supervision Teach Reusable\\Predictive States?\par}\vspace{8pt}
+\begin{abstract}
+Two people can give the same answer yet respond differently to the next piece of evidence. Can recordings of human learning teach a Transformer to anticipate such revisions after the recording channel is removed? We formulate Biological-to-Transformer learning (B2T) as transfer of a state defined by predictions under possible continuations. We derive conditions for linear measurements to cover future queries, show why behavior alone need not distinguish a learned rule from a hidden initial condition, and obtain a cost threshold for additional measurements in a controlled Gaussian system. In a synthetic transfer task, paired supervision reduces revision error from 0.2640 to 0.0695, but a calibrated public statistic reaches 0.0684. We then test the architecture against 15,358 human decisions from 32 participants. A teacher given earlier reports improves prediction while it retains access to them; little of this advantage survives in a student given only public outcomes. In an exploratory analysis of imaging-derived network states, a correctly paired student scores 7.068 absolute error, compared with 7.065 using another participant's features and 6.925 for an adaptive public filter. The network basis was estimated across the cohort. These results distinguish a useful supervision target from a useful biological source and identify the controls needed to establish that recordings save explicit teaching.
+\end{abstract}
+\section{The unit of transfer}
+Two readers encounter the sentence ``The operation is over.'' One has been waiting for good news. The other fears what comes next. A decoder with access to each reader's neural activity might distinguish their responses. A text-only model must issue the same point prediction for both. What part of the decoder's apparent advantage can survive the removal of the neural channel?
+
+Now suppose both readers ask the same question: ``Can I see her?'' The answer comes back: ``She was asking for you.'' What each reader made of the first sentence may only become apparent in how they respond to the second. If the apprentice could learn just one thing from the interval between those sentences, what should it be?
+
+We propose to transfer a person's \emph{pattern of predictions under possible continuations}. A state is useful to the extent that it distinguishes histories whose future consequences differ. This definition can describe the expectation that a melody will resolve, an intuition that a proof has gone wrong, or a revision of trust after new evidence. It does not require a universal anatomical coordinate for surprise, confidence or affect. It does require a way of asking what the person would do under more than one continuation.
+
+The human teacher in B2T is a living learner responding to a stream of events. Some events elicit speech or action, many do not. A statistical teacher combines intermittent behavioral anchors with neural records and supplies dense forecasts to a causal Transformer. At test time the student sees only its ordinary inputs. Its memory must support questions that were unavailable when that memory was formed. Our central hypothesis is that paired neural records can reduce the amount of explicit teaching needed to acquire such a memory, relative to the strongest affordable non-neural teacher.
+
+\input{diagram}
+\paragraph{A distinction with consequences.} Consider two senses of ``knowledge missing from text.'' A writer might omit a regularity that can be inferred from a sequence of events once the learner knows what to attend to. Alternatively, the response may depend on a reader's unrevealed earlier experience. Training can teach the model the first regularity. It cannot reveal which private experience a new reader had. A useful architecture must learn the distribution over possible reactions when the evidence falls short. Recovering an individual, transferring a population regularity and discovering a biological mechanism are different scientific achievements.
+
+\paragraph{A hierarchy of claims.} The general hypothesis is that a biological teacher can reduce the cost of learning an autonomous cognitive operation. We develop one candidate, predictive-state distillation, and separate five questions. Is a useful distinction missing from overt behavior? Can an instrument observe it? Can a different architecture encode it? Does it guide the student when the instrument is removed? Does the resulting update survive a change of task? A positive answer at one stage need not carry to the next. For example, a teacher can decode an individual accurately precisely because it sees private information unavailable to a new student.
+
+We proceed from the observation interface to a test of rule transfer and an explicit acquisition budget (Sections~\ref{sec:reset}--\ref{sec:cost}). Controlled tasks isolate observation coverage, recurrence and relational structure. We then analyze human forecasting and published network measurements (Sections~\ref{sec:human}--\ref{sec:network}). The same comparison runs throughout: which distinctions does the teaching target preserve, and what would an equally resourceful public learner recover without the instrument?
+
+\section{Prior work and the open question}
+\paragraph{Brain-guided learning.} Predicting brain responses during language-model training \citep{A01}, aligning cognitive and textual representations \citep{E05}, deriving preferences from reading signals \citep{A07} and comparing brain tuning with repeated exposure to the same stimuli \citep{A09} all provide precedents. \citet{xiao} report transfer across reasoning types after brain-guided intervention or fine-tuning. A recent preprint reports transfer of motor-cortical population geometry to neural controllers \citep{neurodist}. Proposals for direct brain supervision already extend to foundation models and multimodal agents \citep{donoso,A13}. These findings motivate a narrower architectural question with broader consequences: what set of observations would license using a learned state for a particular family of future tasks?
+
+\paragraph{Predictive states.} Predictive state representations describe histories through predictions of future tests \citep{psr}. Related ideas appear in successor features \citep{sf}, partially observed filtering \citep{kalman} and sufficient statistics. We use ``predictive state'' in this operational sense. It is not a claim that a brain stores a vector in the same coordinates, or that every useful mental representation is linear.
+
+\paragraph{The opportunity and the gap.} Distillation from privileged information is well established when a training teacher can observe variables unavailable at test. Brain responses have been used as auxiliary targets and as a source of representations. Yet strong decoding does not by itself show that the resulting student is better than one trained from ordinary sequences. Nor does a better initial forecast demonstrate that the student learned how a human revises a forecast. Our contribution is to connect the proposed architecture to continuation-specific observability, resettable update-rule tests and a cost-matched public alternative, and to examine these contrasts in controlled simulations and existing human data.
+
+\section{What is observed, and what must survive?}
+\input{theory}
+\input{reset}
+\input{evidence}
+\input{human_appendix}
+\clearpage
+\section*{Data and code availability}
+The manuscript, LaTeX source and code are available at \url{https://github.com/AIE34/biological-to-transformer-learning}. The versioned research release is archived at \url{https://doi.org/10.5281/zenodo.25288007}. Third-party records and imaging-derived matrices are not redistributed.
+\begingroup\small\raggedright\bibliographystyle{unsrtnat}\bibliography{foundations,neuro,methods,empirical}\endgroup
+\end{document}
