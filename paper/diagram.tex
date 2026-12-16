@@ -1,0 +1,18 @@
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Latex, every node/.style={font=\small}, process/.style={draw=black!65, thick, align=center, inner sep=6pt, text width=30mm}, student/.style={draw=navy, thick, align=center, inner sep=7pt, text width=35mm}, arrow/.style={->, thick, draw=black!75}]
+\node[process] (human) at (0,0) {Human learner\\events and experience};
+\node[process] (record) at (4,0) {Neural records\\plus behavioral anchors};
+\node[process] (teacher) at (8,0) {Statistical teacher\\forecast targets};
+\node[student] (model) at (4,-2.1) {Causal Transformer\\predictive state and update};
+\node[process] (deploy) at (8,-2.1) {Deployment\\ordinary inputs only};
+\draw[arrow] (human) -- (record);
+\draw[arrow] (record) -- (teacher);
+\draw[arrow] (teacher) -- node[right, align=left, font=\scriptsize] {training targets} (model);
+\draw[arrow] (human.south) -- ++(0,-0.8) -| node[pos=.25, below, font=\scriptsize] {ordinary event sequence} (model.west);
+\draw[arrow] (model) -- (deploy);
+\draw[arrow,dashed] (record.south) -- ++(0,-1.15) -| node[pos=.25, below, font=\scriptsize] {channel removed} (deploy.south);
+\end{tikzpicture}
+\caption{The biological pathway supplies training targets. The deployed student's state and updates depend on ordinary inputs alone.}
+\label{fig:architecture}
+\end{figure}

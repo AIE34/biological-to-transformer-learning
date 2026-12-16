@@ -1,0 +1,65 @@
+\section{Predicting human revisions without observing the learner}\label{sec:human}
+The synthetic relation has a known sufficient statistic. Human observers give us trajectories instead, with no oracle for the computations that generated them. We first ask how much of a person's next prediction a student can recover without seeing that person's responses. We then ask whether a teacher with access to previous responses or an imaging-derived summary can improve the same student. Both tests use the same deployment interface.
+
+\subsection{A strictly public test history}
+Participants in the changing-environment experiment of \citet{mcguire} placed a bucket to predict the location of an outcome on a scale from 0 to 300. The hidden location generating outcomes could change abruptly. Each report $p_t$ preceded the outcome $x_t$; the next report followed it. We reanalyzed the public event tables \citep{dataset} from 32 people with four runs each. Of 128 runs, 126 contained 120 records and two contained 119. The 15,358 records yielded 15,230 adjacent within-run pairs. All positions were finite. No complete outcome trajectory occurred twice. Each held-out participant thus also supplied new sequences, although the task and generating regime were shared. Participants and sequences are nested, not independently crossed.
+
+\paragraph{Prediction task.} Estimate $p_{t+1}$ from $x_{1:t}$ alone. Predicting the absolute position matters. A model trained to predict an increment and evaluated by adding it to the observed $p_t$ would silently receive a privileged input. Here even the participant's first prediction is unavailable to the deployed student. We exclude reward, experimental noise labels, participant identity, latent change indicators and generating means. The current outcome supplies a public reference, so predicting a residual relative to $x_t$ requires no human report. A memory reset separates runs. The endpoint is anticipation of behavior, not accuracy at localizing the hidden generator.
+
+\paragraph{Design.} We assigned participants to four disjoint outer groups of eight. For each test group, all fitting used the other 24 people. To produce teaching targets within those 24, we took each remaining group of eight in turn and trained the teacher on the other 16. Thus the student sees out-of-fold teacher predictions. For the privileged behavioral teacher the previous prediction is available at the time of teaching but the target and later reports are not teacher inputs. These labels are not a new source of human information: with dense reporting, a lagged report is ordinarily an earlier training label. This is a test of how to use existing information.
+
+\paragraph{Ordinary alternatives.} Besides persistence and short averaging, we fitted a constant-gain filter and a nonlinear filter that infers when to reset. With initial estimate $m_1=x_1$, innovation $e_t=x_t-m_{t-1}$ and normal density $\phi_s$ of scale $s$, the latter uses
+\[
+ q_t=\frac{h/300}{h/300+(1-h)\phi_s(e_t)},\qquad
+ m_t=m_{t-1}+[g+(1-g)q_t]e_t .
+\]
+This is a working mixture of a uniform reset and Gaussian continuation, not a reconstruction of the participants' exact Bayesian model. Large surprises can raise the gain even if the public history contains no human judgment. We selected the parameters by training error separately in each outer fold. A ridge predictor also receives a bank of lagged outcomes, exponentially smoothed estimates and nonlinear innovation features. Its privileged version adds interactions with the deviation from $p_t$.
+
+\paragraph{Transformer students.} A causal attention block reads seven public summaries at each event, including recent changes and deviations from running filters. It predicts a correction to $x_t$. One student fits responses directly. Three others fit an equal mixture of the response and a teacher prediction, using a public ridge teacher, a teacher given $p_t$, or a teacher given a displaced report stream. The latter breaks report correspondence and is not a control for every temporal property. All four students use identical initialization seeds, batches, steps and inputs. We average the predictions of three fits before scoring. The matched public teacher controls for smoothing and extra computation. Exact settings are given in Appendix~\ref{app:human}.
+
+\begin{table}[ht]\centering\small
+\caption{Next human prediction from public outcomes. MAE and mean square are averaged within runs and then people, with the square root taken last for RMSE. SD and median refer to participant MAEs. The bottom row changes the deployment interface by supplying $p_t$.}\label{tab:behavior}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Predictor & MAE & SD & RMSE & Median\\\midrule
+\csname @@input\endcsname behavior_table.tex 
+\bottomrule\end{tabular}\end{table}
+
+\subsection{Access to an individual is not transfer to a student}
+Providing $p_t$ at inference reduces ridge MAE from 7.415 to 6.208 (Table~\ref{tab:behavior}). The effect is much smaller when the report is confined to training. The previous-report student scores 7.355, compared with 7.364 for direct learning and 7.363 for public teaching. Its paired difference from direct learning is $-0.009$ position units, with a descriptive 95\% participant resampling interval of $[-0.078,0.064]$. Against the matched public teacher the difference is $-0.008$ $[-0.034,0.021]$. The sign changes across outer folds in both comparisons. The simpler adaptive filter has lower mean absolute error than any of these Transformers (7.201), though public ridge fares better on RMSE. Selecting the smallest observed test error is descriptive, not an estimate for a validation-selected deployment policy.
+
+\begin{figure}[ht]\centering\includegraphics[width=\linewidth]{behavior.pdf}
+\caption{Behavioral transfer. Left: each point is one person's paired error difference; diamonds and lines show means and fixed-prediction participant resampling intervals. Right: pooled event errors stratified by the absolute change in outcome, excluding the first event. The reference is the last observed outcome, not a previous human answer.}\label{fig:behavior}\end{figure}
+
+The intervals resample 32 participant summaries 20,000 times with fitted predictions held fixed. They describe variation across this sample conditional on the fits. They omit retraining uncertainty and shared training-fold dependence. The number of trials is not the effective number of independent people. The comparisons are exploratory; failure to resolve a small difference is not evidence of equivalence.
+
+\subsection{Testing a learned update in a common state space}\label{sec:gain}
+We next ask whether a better-defined update interface changes the comparison. This secondary study implements Section~\ref{sec:reset} in a restricted recurrent model. We fix the initial estimate to the first public outcome and the absolute-change scale to 25. At later events, let $e=x_t-m_{t-1}$ and let $v$ denote the previous scale. The only trainable part is a gain function $a_\theta$:
+\begin{align*}
+ m_t&=m_{t-1}+a_\theta(|e|/40,v/40,|e|/(10+v))e,\\
+ v_t&=0.75v+0.25|x_t-x_{t-1}|.
+\end{align*}
+The gain uses twelve hidden units with hyperbolic tangent and a sigmoid output. No hidden adaptation or raw prefix can bypass this update. We train through the whole run. On the original partition, direct learning scores 7.203 versus 7.208 with the previous-report teacher. On two additional person partitions the respective pairs are 7.137 versus 7.156 and 7.180 versus 7.202. Each repartition also changes initialization; the same people recur, so these are sensitivity analyses.
+
+Reset each model to 150 and present either 250 or 50. Averaged over the twelve fitted fold models per arm, the resulting contrasts are 179.73 for direct learning, 173.52 for public teaching and 176.21 for previous-report teaching. Training changed the evidence response with the same starting state. The held-out errors show why a changed response alone cannot establish a more useful rule. We have neither measured an individual human's two potential responses at the same instant nor inferred an underlying human algorithm.
+
+\section{Do imaging-derived network states improve teaching?}\label{sec:network}
+\subsection{What the released measurements permit}
+We linked the event data to published functional connectivity estimates from the same participants \citep{kao,kaocode}. The released nonnegative matrix factorization (NMF) yields ten components over 106 windows per run. Subtracting the negative from the positive coefficient block yields 13,568 network vectors. We matched every event to the second release by participant and run, then checked outcome position, report and outcome time. All outcomes agreed exactly; maximal discrepancies for predictions and times were below 0.000051 in their original units. This also identifies the event timing as outcome timing to the precision of the release.
+
+Two restrictions determine the scope of this analysis. First, each window covers 25 seconds, advancing by five seconds. Interpolating features at window starts can include activity after the next answer. We instead use only the latest window whose nominal end is at least five seconds before $x_t$. The teacher is therefore testing whether \emph{earlier network context} alters how a new public event is interpreted. It does not measure the neural response to that event. A conventional hemodynamic response to $x_t$ overlaps with the next decision in this task. Second, the published component basis was fitted jointly across participants. Downstream folds exclude test participants from teacher and student fitting, but the representation was estimated transductively. Nominal time guards also cannot undo noncausal preprocessing. This analysis cannot certify a prospective, inductive neural channel.
+
+\paragraph{Quality sensitivity.} The second release marks 126 trials. We exclude a pair if either endpoint is flagged or the onset interval exceeds six seconds (six intervals), leaving 15,042 transitions. Endpoints are masked for training and scoring, not erased from the public stimulus sequence. Repeating the behavioral fits on this subset gives MAEs of 6.925 for adaptive reset, 7.088 for direct learning, 7.080 for the public teacher and 7.074 for the previous-report teacher. The latter is the appropriate reference for the network comparison. Differences from Table~\ref{tab:behavior} include a changed evaluation population.
+
+\paragraph{Channel intervention.} Add the network vector and its interaction with $x_t-p_t$ to the behavioral teacher, standardizing within the teacher fit. Before a window is available, use the behavioral teacher. Apply the same cross-fitting and student training as before. A circular shift by 53 windows within each run and a reassignment to another person within each fit or prediction block test whether correspondence matters. The circular shift is deliberately noncausal and is used only as a negative control. The test-time teacher results below are diagnostics with access to the current human prediction; students never read that prediction or a brain feature at deployment.
+
+\begin{table}[ht]\centering\small
+\caption{Earlier network context, five-second guard. Lower MAE is better. Differences compare each student to the behavior-only teacher's student, with descriptive participant resampling intervals.}\label{tab:network}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Training channel & Teacher MAE & Student MAE & Student difference [95\%]\\\midrule
+Behavior & 5.8962 & 7.0735 & reference\\
+Paired network & 5.9097 & 7.0680 & $-0.0056$ [$-0.0132$, $0.0007$]\\
+Time shifted & 5.9233 & 7.0720 & $-0.0015$ [$-0.0099$, $0.0070$]\\
+Other participant & 5.9256 & 7.0648 & $-0.0088$ [$-0.0227$, $0.0035$]\\\bottomrule
+\end{tabular}\end{table}
+
+The paired teacher does not improve on the behavioral teacher. With zero and fifteen seconds of additional guard, its errors are 5.9142 and 5.9208, also above 5.8962. The paired student is slightly more accurate than its behavioral counterpart in all four folds, but only 17 of 32 participants benefit and the other-person control has a still lower average error. The pattern does not isolate a benefit of the correct biological pairing. In particular, these predictive results do not contradict associations between connectivity and learning variables reported in the source analysis: the target, temporal support and validation design differ.

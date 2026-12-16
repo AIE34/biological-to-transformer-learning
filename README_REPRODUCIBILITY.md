@@ -5,13 +5,13 @@
 - Python 3.13 or later
 - NumPy, PyTorch, Matplotlib
 - TeX Live with `pdflatex` and `bibtex`
-- Internet access when fetching the public source data and rerunning human-data analyses
+- Internet access when fetching public source data and rerunning human-data analyses
 
 Reference environment: PyTorch 2.11, NumPy 2.5, Matplotlib 3.11, two CPU threads. Numerical differences may occur across platforms.
 
 ## Build the manuscript
 
-Run in `paper/`:
+The complete versioned LaTeX source and figures are in the Zenodo archive: https://doi.org/10.5281/zenodo.25288007. The main manuscript source is also available in `paper/B2T.tex`.
 
 ```text
 pdflatex -halt-on-error B2T.tex
@@ -41,7 +41,7 @@ The synthetic work covers 260 model-fit conditions across sequence prediction, i
 
 ## Public human-data analyses
 
-`python reproduce.py` creates a separate `work/` area, downloads only behavioral event tables and non-demographic metadata from OpenNeuro `ds003772` v1.0.1, fetches published network-analysis summaries from Kao et al.'s fixed commit (`50713004b891d420b38a61e5b5df53506767b21a`), verifies the participant/run/event alignment, and runs the analyses. It does not copy fetched records into the repository root. Public-data files are not redistributed here.
+The versioned archive includes a `reproduce.py` pipeline and all Python scripts. It obtains event tables from OpenNeuro `ds003772` v1.0.1 and published network-analysis summaries from Kao et al.'s fixed public commit (`50713004b891d420b38a61e5b5df53506767b21a`) in a disposable working directory. These source files are not redistributed in this repository.
 
 ## Interpretation limits
 

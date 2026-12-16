@@ -1,0 +1,25 @@
+\section{Learning to revise a belief in a new vocabulary}\label{sec:rev}
+The previous linear experiment gives the student a fixed family of queries. We now ask whether a recurrent model can learn an update in one vocabulary and use it in another. We construct a synthetic inference problem where the correct revision depends on an association that is invisible in the marginal forecasts.
+
+\subsection{A relation hidden by matched marginals}
+Let a latent relation $C\in\{-1,+1\}$ be equally likely. Training episodes provide pairs $(A_i,B_i)$ of fair signs with $P(A_iB_i=C)=0.75$. Conditional on $C$, both individual marginals remain balanced. A model that only matches marginal predictions receives no signal about the relation. Yet after observing a new $A=a$, the predictive mean for $B$ is $a\,\E[C\mid X]$, where $X$ is the public source history. For six examples, if $k$ pairs agree, $\E[C\mid X]=\tanh((k-3)\log 3)$.
+
+Source and target episodes use disjoint vocabularies. The student must infer an association rule from source examples and apply it after a new target event. No target update labels are provided. A paired synthetic sensor observes a noisy projection of the relation during training. Public baselines include a direct estimator of the association from source history and a calibrated transformation of the public statistic. This deliberately makes the teaching target identifiable from ordinary examples; it tests whether the extra channel is necessary under equal access to these examples.
+
+\subsection{A recurrent student with delayed labels}
+A one-layer causal Transformer maps a source sequence to a single memory token $r$. A separate nonlinear update module receives $r$ and a newly revealed target sign. During training, source demonstrations supervise the update rule; target histories are disjoint in vocabulary and provide only marginal response anchors. At deployment, only public source and target tokens are available. We reset the state between episodes and prohibit access to the source prefix during the target update. A memory-shuffle intervention and a matched inversion change test whether the stored relation affects the forecast.
+
+\subsection{Evaluation}
+We compare zero-memory, permuted sensors, paired sensors, public-history estimates, a rescaled public product and the exact posterior teacher. The target is the posterior mean for the unrevealed sign after observing the revealed sign. We score squared error against the generated conditional mean and report the exact Bayes floor. Two split schemes are used: random public histories with paired inversions, and a grouped split holding out permutation-equivalent count patterns. The second check guards against near-duplicate histories crossing the partition. Five initial conditions are used, with repeated public calibration controls.
+
+\begin{table}[ht]\centering\small
+\caption{Held-out relational prediction risk. Lower is better. The grouped split holds out count-equivalent histories.}\label{tab:relation}
+\begin{tabular}{@{}lrr@{}}\toprule
+Training arm & Ordinary split & Grouped split\\\midrule
+\csname @@input\endcsname reversal_table.tex 
+\bottomrule\end{tabular}\end{table}
+
+\subsection{Results and interpretation}
+Across ten seeds in each split, the paired sensor reduces risk from 0.2640 under permutation to 0.0695, while a calibrated public statistic reaches 0.0684. The Bayes floors are 0.0677 and 0.0690. Thus the recurrent student transfers a useful relation across vocabularies, but the sensor's apparent benefit disappears against a public estimator that knows the generating structure. The exact posterior and clipped public statistic are tied within seed-level variation. A memory swap changes forecasts in the predicted direction, but the swap identity is a property of the trained update function and is not an independent replication.
+
+The experiment establishes a constructive example of relation transfer and a counterexample to the claim that privileged measurement is inherently necessary. It does not establish human-like learning-to-learn, discovery of a new update rule from neural data, or generalization to an open-ended vocabulary. The public baseline is given the task's generating family; future work must compare equally calibrated acquisition strategies when that family is unknown.
