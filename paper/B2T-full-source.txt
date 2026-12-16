@@ -1,1 +1,0 @@
-The complete LaTeX manuscript is maintained in this repository. The Zenodo archive contains the versioned complete source, bibliography, figures and compiled PDF: https://doi.org/10.5281/zenodo.25288007
