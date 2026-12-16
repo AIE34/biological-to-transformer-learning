@@ -1,0 +1,97 @@
+\section{When can we identify a change in the update rule?}\label{sec:reset}
+A student may enter a test with a better estimate of the current situation or with a better way of incorporating new evidence. The closure test in Theorem~\ref{th:closure} addresses what a code must retain, but it does not distinguish these two explanations. Removing the teacher alone is insufficient.
+
+\paragraph{An observational equivalence.} In training arm $a$, let $x_{t+1}=x_t+\eta_a u_t$ for public input $u_t$. A second system sets $h_0=\eta_a$, keeps $h_{t+1}=h_t$, and computes $x_{t+1}=x_t+h_tu_t$. Both produce the same $x$ for every sequence. The first changes a parameter of the rule; the second changes only an unobserved initial state. Even unlimited behavioral observations under ordinary operation do not distinguish these accounts. Where persistent parameters end and episode memory begins must be specified by the intervention.
+
+\paragraph{Common reset.} Fix state coordinates, the event encoder and the readout $G$. For each deployed update $F_a$, reset all episode-dependent variables to the same $s$. Compare the responses to two possible events by
+\begin{equation}
+ C_a(s;u,v)=G(F_a(s,u))-G(F_a(s,v)),\quad \Delta C=C_1-C_0.
+\end{equation}
+If training changes only the initial state, substitution gives $\Delta C=0$. A nonzero contrast excludes that explanation under the stated controls. It does not imply improvement; a corrupted rule can have a large contrast. Conversely, the contrast can miss changes common to both interventions. The evaluation must also measure loss on held-out continuations.
+
+\paragraph{A factorial intervention.} If a common memory interface allows transplantation, denote the expected test loss using the initial state from arm $i$ and the rule from arm $j$ by $L_{ij}$. A gain $L_{00}-L_{11}$ admits two paths through the four cells. The average reduction from replacing the rule is
+\[
+ \tfrac12[(L_{00}-L_{01})+(L_{10}-L_{11})].
+\]
+The analogous expression for replacing the state sums with it to the total gain. The difference between the two rule contrasts measures their dependence on initialization. A common reset supplies a different estimand: the rule contrast at a specified common state. It need not equal the average above. If models have independently rotated hidden coordinates, transplanting activations can create meaningless states. A shared calibrated interface or a reset to a canonical state avoids that particular ambiguity.
+
+\section{When is it worth recording intermediate states?}\label{sec:cost}
+Equation~\eqref{eq:floor} concerned a test episode. The economic case for an instrument depends on what training observations teach about \emph{another} episode. Let $D$ denote ordinary training data, $N$ extra training observations, $X$ the public test history and $Y$ the test target. Write $R(\mathcal F)=\E\norm{Y-\E[Y\mid\mathcal F]}^2$ for the Bayes risk with information $\mathcal F$. Nested conditional expectations give
+\begin{equation}
+ R(D,X)-R(D,N,X)=\E\norm{\E[Y\mid D,N,X]-\E[Y\mid D,X]}^2.\label{eq:training}
+\end{equation}
+An instrument that precisely measures an independent private fluctuation in a demonstration can have zero value here. Conversely, repeated noisy measurements can improve estimation of shared parameters without revealing a new direction in the sense of Theorem~\ref{th:coverage}.
+
+The right side assumes no conventional observations were displaced. Let $D_0$ be a common core and $D_+$ the additional reports purchasable instead of recordings. With $\Delta(Z)$ the right side of Equation~\eqref{eq:training} for $D_0,Z$, the net reduction is
+\[
+ R(D_0,D_+,X)-R(D_0,N,X)=\Delta(N)-\Delta(D_+).
+\]
+The difference can have either sign. Below we optimize the ordinary alternative rather than assigning it randomly chosen demonstrations.
+
+\subsection{A resettable model of evidence integration}
+Let $\theta\sim\mathcal N(0,I_d)$ be an unknown shared rule. Within an episode the complete mutable state is a scalar,
+\begin{equation}
+ s_0=0,\quad s_t=\rho s_{t-1}+u_t^\top\theta,\quad u_t\in\{\pm e_1,\ldots,\pm e_d\},\quad 0\leq\rho<1.
+\end{equation}
+The cue weights are unknown; the form of the update, the cue encoding and the retention coefficient are known. At the end of a four-event training episode a report $s_4+\epsilon$ costs one unit, with $\epsilon\sim\mathcal N(0,1)$. For an extra $c$ units one can observe the first three states with Gaussian errors of variance $\sigma^2$. Errors are independent across observations and of the rule. The experimenter sets the cues without private access to $\theta$.
+
+Let $f_t=\sum_{j=1}^t\rho^{t-j}u_j$. Each observation is a noisy linear response to $f_t$. Whitening rows by their noise standard deviations produces a matrix $M$ and observations $y$. Completing the square gives posterior covariance $\Sigma=(I+M^\top M)^{-1}$ and posterior mean $\hat\theta=\Sigma M^\top y$. Discard $y$, $M$ and all episode memory. Deploy the recurrence with $\hat\theta$ from a fresh zero state.
+
+\begin{prop}[Risk after reset]
+For independent test cues uniform on the signed basis, the posterior expected squared state error at horizon $h$ is $R_h=(\sum_{j=0}^{h-1}\rho^{2j})\operatorname{tr}(\Sigma)/d$. The posterior mean squared error of the contrast for $u=e_i,v=-e_i$, averaged over uniform $i$ with identity readout, is $4\operatorname{tr}(\Sigma)/d$.
+\end{prop}
+\begin{proof}
+The error is $f_h^\top(\hat\theta-\theta)$. Independence and sign symmetry give $\E[f_h f_h^\top]=I_d\sum_{j<h}\rho^{2j}/d$. Take the trace against the posterior covariance. The contrast error is $2(\hat\theta_i-\theta_i)$ at every common state.
+\end{proof}
+Horizon and contrast therefore give the same design ranking in this model. This reduction depends on isotropic test inputs. It does not establish transfer of the recurrence family itself.
+
+\subsection{An acquisition frontier}
+For unrestricted training controls put $L_t=(\sum_{j=0}^{t-1}\rho^j)^2$. For a design requiring four distinct coordinate indices per episode put $L_t=\sum_{j=0}^{t-1}\rho^{2j}$. Let $A=L_4$, $P=L_1+L_2+L_3$, and $d\ge4$. We specialize Bayesian A-optimal design \citep{chaloner} to a priced package of intermediate observations.
+\begin{prop}[Cost frontier]\label{p:frontier}
+Under budget $B$, every admissible design satisfies
+\begin{equation}
+ \frac{\operatorname{tr}\Sigma}{d}\geq\left[1+\frac Bd\max\left\{A,\frac{A+P/\sigma^2}{1+c}\right\}\right]^{-1}.\label{eq:bound}
+\end{equation}
+For fractional design weights this bound is attainable. Recording strictly improves on optimal ordinary episodes in that relaxation exactly when $c\sigma^2<P/A$.
+\end{prop}
+\begin{proof}
+The triangle inequality bounds $\norm{f_t}^2$ by $L_t$ in the first design. Repeating a signed cue attains all four bounds simultaneously. In the second, orthogonality gives equality for every path. The maximum trace of information per unit cost is the maximum in Equation~\eqref{eq:bound}. Apply convexity of $x\mapsto(1+x)^{-1}$ to the information eigenvalues. To attain equality use only the more efficient episode type and symmetrize a maximizing sequence over coordinate permutations and signs. The resulting information matrix is isotropic. Comparing the rates gives the threshold.
+\end{proof}
+The lower bound also holds for adaptive cue choices based only on previous observations and external randomization. Conditional on the realized history the design policy contributes no further parameter-dependent likelihood factor. The budget must hold on every path. Informative missingness or event selection using unobserved states can invalidate this argument.
+
+\begin{figure}[ht]\centering\includegraphics[width=\linewidth]{frontier.pdf}
+\caption{Left: recording is favored below each threshold in the continuous design. Right: forced purchase of intermediate measurements at surcharge one versus optimal ordinary demonstrations. When the package is noisy, a learner allowed to abstain would buy ordinary reports.}\label{fig:price}\end{figure}
+
+\paragraph{Finite budgets.} Take $d=6$, $\rho=0.8$, $B=24$. The thresholds are 1.16975 for unrestricted cues and 2.02860 for distinct cues. In the unrestricted case, ordinary training repeats each coordinate in four episodes. At $c=1$ the equipped alternative repeats each coordinate in two episodes. Both attain their respective trace bounds exactly, so the better type is globally optimal here. Distinct cues weaken the best ordinary design. The larger threshold does not imply that forced diversity improves absolute performance.
+
+\begin{table}[ht]\centering\small
+\caption{Risk relative to optimal ordinary training with unrestricted cues. Each entry is a lower bound / attainable upper bound on the optimal ratio. The upper bound optimizes whole episodes that repeat a single cue, allowing both episode types.}\label{tab:grid}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Noise SD & $c=0.5$ & $c=1$ & $c=2$ & $c=4$\\\midrule
+\csname @@input\endcsname grid.tex 
+\bottomrule\end{tabular}\end{table}
+
+For the upper bound we enumerate sorted allocations of equipped episodes to coordinates, then assign the remaining reports to the smallest current precision. Each report adds $A$ precision and its variance reduction $A/[x(x+A)]$ decreases in the current precision $x$. This gives the optimum within the repeated-cue class. At $c=4,\sigma=0.5$ the bounds do not resolve whether other integer designs can beat ordinary training.
+
+\paragraph{Numerical check.} At surcharge one the analytic twelve-event risks are 0.07710 for reports alone and 0.02765, 0.07123 and 0.11752 for compulsory packages with noise standard deviations 0.5, 1 and 2. Direct simulation generates 60,000 independent rules per arm, fits from noisy observations and runs the recurrence from zero. The respective estimates are 0.07704, 0.02756, 0.07063 and 0.11701. Across horizons 1, 4 and 12 the discrepancies are below five Monte Carlo standard errors. The calculation also exhausts all $12^4$ signed paths and checks a balanced distinct-cue design using cyclic shifts and four orthogonal sign patterns.
+
+\subsection{A budget test for the future queries that matter}\label{sec:direction}
+The scalar frontier treats every coordinate as equally useful. The closure argument suggests a different criterion when only a few continuations matter. Suppose the target is a linear function of an unknown Gaussian parameter, with query vector $v$ drawn independently of training noise. For example, $v=F_w^\top q$ is the direction tested by a continuation $w$ and readout $q$ in Theorem~\ref{th:closure}. Let $Q=\E[vv^\top]$. For an episode type $j$, let $J_j$ be its information matrix per unit cost, including all its measurements. With budget shares $w_j$ on the probability simplex, put
+\[
+ \Sigma(w)=(\Sigma_0^{-1}+B\textstyle\sum_j w_jJ_j)^{-1},\qquad r(w)=\operatorname{tr}(Q\Sigma(w)),
+\]
+where $\Sigma_0$ is a positive definite prior covariance. Here episode types form a finite menu with divisible costs. Allow $Q$ to be singular.
+
+\begin{prop}[When an extra channel changes the optimal design]\label{p:menu}
+Let $w^*$ minimize $r$ among ordinary episode types, and $S=\Sigma(w^*)$. A new menu of recording options strictly lowers optimal risk if and only if at least one new type $j$ satisfies
+\[
+ \operatorname{tr}(Q S J_j S)>\operatorname{tr}\!\left(Q S\left[\textstyle\sum_i w^*_i J_i\right]S\right).
+\]
+\end{prop}
+\begin{proof}
+Along a line in the simplex write $H$ for the change in information per budget unit. Differentiating the inverse gives $r'=-B\operatorname{tr}(Q\Sigma H\Sigma)$ and $r''=2B^2\operatorname{tr}(Q\Sigma H\Sigma H\Sigma)\geq0$, since $\Sigma H\Sigma H\Sigma$ is a positive semidefinite congruence of $(\Sigma^{1/2}H\Sigma^{1/2})^2$. The displayed inequality is exactly a negative directional derivative toward vertex $j$. If none exists, the derivatives toward all old vertices are also nonnegative by ordinary optimality. By linearity this holds toward any mixture, and convexity rules out improvement.
+\end{proof}
+This specialization of the first-order optimal-design condition links the acquisition decision to the missing future distinctions. Consider two coordinates with identity prior, unit budget, an ordinary instrument $J_0=e_1 e_1^\top$ and a new instrument $J_1=\lambda e_2e_2^\top$. If only $e_1$ is queried, the new instrument is worthless at every precision. Now let a subsequent swap turn the same readout into $e_2$ with probability $p$. At the ordinary design, $S=\operatorname{diag}(1/2,1)$. Recording helps exactly when $p\lambda>(1-p)/4$. At $p=0.1$ even a perfectly new direction can be uneconomic at unit precision. At $p=0.5$ it is worth acquiring. Thus a direction can be required for exact closure while being too expensive for approximate performance at a given horizon.
+
+\paragraph{What the threshold prices.} A behavioral instrument at the same cost, noise and timing would give the same result. With setup cost $K$, the all-equipped continuous design beats ordinary acquisition only if $(B-K)(A+P/\sigma^2)/(1+c)>BA$. At $c=1,\sigma=1,B=24$ the permissible setup cost is less than two ordinary episodes. Real performance will depend on calibration, correlated noise and whether reporting changes the state being measured. The next studies deliberately move away from known linear rules to examine what the student actually learns.
+
