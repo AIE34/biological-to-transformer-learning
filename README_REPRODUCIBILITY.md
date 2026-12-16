@@ -41,7 +41,7 @@ The synthetic work covers 260 model-fit conditions across sequence prediction, i
 
 ## Public human-data analyses
 
-`python reproduce.py` creates a separate `work/` area, downloads only behavioral event tables and non-demographic metadata from OpenNeuro `ds003772` v1.0.1, fetches published network-analysis summaries from Kao et al.'s fixed commit (`50713004b891d420b38a61e5b5df53506767b21a`), verifies the participant/run/event alignment, and runs the analyses. It does not copy fetched records into the repository root. The public-data files are not redistributed here.
+`python reproduce.py` creates a separate `work/` area, downloads only behavioral event tables and non-demographic metadata from OpenNeuro `ds003772` v1.0.1, fetches published network-analysis summaries from Kao et al.'s fixed commit (`50713004b891d420b38a61e5b5df53506767b21a`), verifies the participant/run/event alignment, and runs the analyses. It does not copy fetched records into the repository root. Public-data files are not redistributed here.
 
 ## Interpretation limits
 
